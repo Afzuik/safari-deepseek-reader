@@ -49,6 +49,8 @@ open ./local-build/Folio.app
 
 ### 自定义 CSS
 
+**[Learn C++ 双语精读模板](presets/learncpp-bilingual.css)**：英文用 Charter，中文用苹方，代码保留等宽字体。复制文件内容，粘贴到阅读页右上角的「</>」编辑器并保存。仅在教程的双语模式下生效，不影响普通文章。
+
 点「</>」实时预览，⌘S 保存，Esc 撤销本次编辑。样式只作用于文章的 Shadow DOM，不覆盖工具栏或密钥输入框。可从以下示例开始：
 
 ```css
