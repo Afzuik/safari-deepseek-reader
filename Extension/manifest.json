@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "页间 · Folio",
+  "description": "切换 Safari 阅读器，或进入保留原文细节的增强阅读页。支持自定义 CSS 与 DeepSeek 双语对照。",
+  "version": "1.2.0",
+  "icons": {
+    "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png",
+    "64": "icons/64.png", "128": "icons/128.png", "256": "icons/256.png",
+    "512": "icons/512.png", "1024": "icons/1024.png"
+  },
+  "action": {
+    "default_title": "页间 · 阅读当前文章",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/action16.png", "19": "icons/action19.png", "32": "icons/action32.png",
+      "38": "icons/action38.png", "48": "icons/action48.png", "64": "icons/action64.png"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://api.deepseek.com/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src https://api.deepseek.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';"
+  }
+}

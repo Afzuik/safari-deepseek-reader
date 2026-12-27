@@ -1,0 +1,13 @@
+{
+  "name": "safari-deepseek-reader",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Folio: a bilingual article reader for Safari and macOS",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test Tests/*.test.cjs Tests/*.test.mjs",
+    "test:api": "node --test Tests/translate.test.mjs"
+  },
+  "devDependencies": { "playwright": "1.66.1" }
+}

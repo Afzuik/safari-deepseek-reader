@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src https://api.deepseek.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';"
+    />
+    <title>页间 · Folio</title>
+    <link rel="icon" href="icons/64.png" />
+    <link rel="stylesheet" href="reader.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <div class="brand">
+        <button class="icon" title="文章目录" aria-label="文章目录" id="tocBtn" aria-expanded="false">
+          <i data-i="list"></i>
+        </button>
+        <button id="top" title="返回篇首">
+          <img src="icons/128.png" alt="" /><strong>页间</strong><span>Folio</span>
+        </button>
+        <button id="directPaste" class="link" hidden><i data-i="clipboard"></i>粘贴文章</button>
+      </div>
+      <div id="modes" class="seg" role="group" aria-label="语言视图">
+        <button data-mode="original" aria-pressed="true">原文</button
+        ><button data-mode="both" aria-pressed="false">双语</button
+        ><button data-mode="translated" aria-pressed="false">译文</button>
+      </div>
+      <nav id="actions" aria-label="阅读工具">
+        <button
+          id="translateBtn"
+          class="accent"
+          data-pop="translate"
+          aria-label="翻译"
+          title="DeepSeek 翻译"
+        >
+          <i data-i="translate"></i><span>翻译</span>
+        </button>
+        <div class="divider"></div>
+        <button id="typeBtn" class="icon" data-pop="type" aria-label="阅读样式" title="阅读样式">Aa</button>
+        <button class="icon" data-pop="editor" aria-label="自定义 CSS" title="自定义 CSS">
+          <i data-i="code"></i>
+        </button>
+        <button class="icon" data-pop="more" aria-label="更多操作" title="更多操作">
+          <i data-i="more"></i>
+        </button>
+      </nav>
+      <div class="meter" aria-hidden="true"><b></b></div>
+    </header>
+    <aside id="outline" aria-label="文章目录">
+      <h2><i data-i="list"></i>文章目录</h2>
+      <nav id="toc" aria-label="章节"></nav>
+      <div id="readStatus">
+        <div><span>阅读进度</span><span id="percent">0%</span></div>
+        <div class="meter"><b></b></div>
+      </div>
+    </aside>
+    <div hidden>
+      <span id="nativeIcon"><i data-i="compass"></i></span><span id="timeIcon"><i data-i="clock"></i></span>
+    </div>
+    <main id="paper" aria-label="阅读正文"></main>
+    <section id="empty" hidden>
+      <h2>这篇文章已不在临时存储中</h2>
+      <p>请回到 Safari 原网页，再点一次「增强阅读」。</p>
+      <button id="retryPaste" class="accent">粘贴文章</button>
+    </section>
+    <footer id="end" hidden>
+      <span>完</span><button class="soft" id="return"><i data-i="up"></i>返回篇首</button>
+    </footer>
+    <section class="panel" id="type" aria-label="阅读样式" hidden>
+      <div class="cap">
+        <h2>阅读样式</h2>
+        <button class="link" id="resetType"><i data-i="reset"></i>重置</button>
+      </div>
+      <div id="themes" role="group" aria-label="配色">
+        <button data-theme="white"><b></b>纯白</button><button data-theme="paper"><b></b>书页</button
+        ><button data-theme="sand"><b></b>暖黄</button><button data-theme="sage"><b></b>青瓷</button
+        ><button data-theme="night"><b></b>夜间</button>
+      </div>
+      <div class="rule"></div>
+      <div class="row">
+        <label for="font">字体</label
+        ><select id="font">
+          <option value="serif">宋体 · 衬线</option>
+          <option value="sans">苹方 · 无衬线</option>
+          <option value="kai">楷体</option>
+          <option value="georgia">Georgia</option>
+          <option value="system">系统字体</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>字号</span>
+        <div class="step">
+          <button id="minus" aria-label="减小字号"><i data-i="minus"></i></button><output id="size"></output
+          ><button id="plus" aria-label="增大字号"><i data-i="plus"></i></button>
+        </div>
+      </div>
+      <label class="row"
+        >行距<input type="range" id="leading" step=".05" min="1.25" max="2.5" /><output
+          id="lineValue"
+        ></output
+      ></label>
+      <label class="row pair-gap-control"
+        >双语间距<input aria-label="双语间距" type="range" id="pairGap" step="1" min="0" max="14" /><output
+          id="pairGapValue"
+        ></output
+      ></label>
+      <label class="row"
+        >栏宽<input type="range" id="width" step="20" min="480" max="1040" /><output
+          id="widthValue"
+        ></output
+      ></label>
+      <div class="rule"></div>
+      <label class="row">保留原文特殊样式<input type="checkbox" class="switch" id="rich" /></label>
+      <button id="toEditor" class="item"><i data-i="code"></i>自定义 CSS<i data-i="next"></i></button>
+    </section>
+    <section class="panel" id="editor" aria-label="自定义 CSS" hidden>
+      <div class="cap">
+        <h2>自定义 CSS</h2>
+        <button data-close class="icon" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <p class="sub">
+        实时预览，仅影响文章。可用 <code>article</code>、<code>h1</code>、<code>.body</code>、<code
+          >.folio-translation</code
+        >
+        等选择器。
+      </p>
+      <textarea
+        id="css"
+        spellcheck="false"
+        autocomplete="off"
+        aria-label="CSS 样式"
+        placeholder=".body p { text-indent: 2em; }"
+      ></textarea>
+      <div class="between">
+        <span id="cssMsg" class="sub" role="status"></span
+        ><button class="link" id="snippet">插入示例</button>
+      </div>
+      <div class="between gap">
+        <button class="link" id="clearCss">清空</button><button class="soft" data-close>取消</button
+        ><button class="accent" id="saveCss">保存样式</button>
+      </div>
+    </section>
+    <section class="panel" id="translate" aria-label="DeepSeek 翻译" hidden>
+      <div class="cap">
+        <h2>DeepSeek 翻译</h2>
+        <button data-close class="icon" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <p id="localInfo" class="sub" hidden>
+        本地试读页不接收密钥。请在 Safari 工具栏打开「页间」扩展后使用 API。
+      </p>
+      <button id="preview" class="soft" hidden><i data-i="book"></i>查看内置英译示例（离线）</button>
+      <fieldset id="apiForm">
+        <div class="between">
+          <label for="secret">API Key</label
+          ><a
+            href="https://platform.deepseek.com/api_keys"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link"
+            >获取密钥<i data-i="arrow"></i
+          ></a>
+        </div>
+        <div class="field">
+          <input
+            type="password"
+            id="secret"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="400"
+            placeholder="sk-…"
+          /><button id="showSecret" class="icon" title="显示或隐藏密钥" aria-label="显示或隐藏密钥">
+            <i data-i="eye"></i>
+          </button>
+        </div>
+        <div class="between">
+          <label class="inline"><input type="checkbox" id="remember" checked />本次浏览期间记住</label
+          ><button id="forget" class="link">清除密钥</button>
+        </div>
+        <label class="row">模型<select id="model"></select></label>
+        <label class="row">目标语言<select id="language"></select></label>
+        <div class="rule"></div>
+        <p class="sub" id="consent">
+          仅在点击下方按钮后，将文章文本分批发送到 api.deepseek.com，可能产生 API 费用。
+        </p>
+        <button id="start" class="accent wide"><i data-i="translate"></i><span>翻译全文</span></button>
+      </fieldset>
+      <p id="issue" role="alert" hidden></p>
+    </section>
+    <section class="panel" id="more" aria-label="更多操作" hidden>
+      <button id="source" class="item" hidden><i data-i="arrow"></i>返回原网页</button>
+      <button id="native" class="item" hidden><i data-i="reader"></i>切换 Safari 阅读器</button>
+      <label id="lessonShortcut" class="row" hidden
+        >教程一键阅读<input type="checkbox" class="switch" id="quick" checked
+      /></label>
+      <button id="paste" class="item"><i data-i="clipboard"></i>粘贴文章</button>
+      <button id="print" class="item"><i data-i="print"></i>打印或存为 PDF</button>
+      <button id="demo" class="item" hidden><i data-i="book"></i>打开试读示例</button>
+      <button id="clean" class="item" hidden><i data-i="reset"></i>移除译文</button>
+    </section>
+    <dialog id="pasteBox">
+      <div class="cap">
+        <h2>粘贴文章</h2>
+        <button class="icon" id="dismiss" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <p class="sub">
+        从 Safari
+        阅读器复制后，在正文框中粘贴。可保留剪贴板中的标题、强调、链接和表格。手动改写正文后按纯文本读取。
+      </p>
+      <input type="text" placeholder="标题（可选）" id="pTitle" aria-label="标题" maxlength="350" />
+      <textarea id="pBody" placeholder="将正文粘贴到这里…" aria-label="正文" maxlength="1000000"></textarea>
+      <div id="formatOptions" hidden>
+        <label class="inline"><input id="pFormat" type="checkbox" checked />保留富文本格式</label>
+        <label class="inline" id="pImages" hidden
+          ><input id="pRemote" type="checkbox" />从原站加载插图</label
+        >
+      </div>
+      <div class="between">
+        <span id="pStatus" class="sub" role="status"></span
+        ><button class="accent" id="accept">开始阅读</button>
+      </div>
+    </dialog>
+    <div id="job" hidden role="status">
+      <i data-i="translate"></i><span id="progress"></span><button id="stop">停止</button>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <script src="vendor/purify.min.js"></script>
+    <script src="icons.js"></script>
+    <script src="translate.js"></script>
+    <script src="parallel.js"></script>
+    <script src="extract.js"></script>
+    <script src="sample.js"></script>
+    <script src="reader.js"></script>
+  </body>
+</html>

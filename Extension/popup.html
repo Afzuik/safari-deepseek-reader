@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>页间</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><img src="icons/128.png" width="32" alt="" /><b>页间</b><span>Folio</span></header>
+    <div id="title">当前网页</div>
+    <button id="open">
+      <i data-i="book"></i><span>增强阅读<small>保留原文样式 · 双语翻译</small></span
+      ><i data-i="next"></i>
+    </button>
+    <button id="native">
+      <i data-i="reader"></i><span id="nativeLabel">Safari 阅读器</span><i data-i="next"></i>
+    </button>
+    <p id="alert" role="status" hidden></p>
+    <footer>
+      <button id="demo">试读示例<i data-i="arrow"></i></button
+      ><button id="paste"><i data-i="clipboard"></i>粘贴文章</button>
+    </footer>
+    <script src="icons.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

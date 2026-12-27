@@ -1,0 +1,533 @@
+/* Reader theme. Edit here or override using the </> editor inside the app. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+article {
+  font: var(--size)/var(--leading) var(--font);
+  overflow-wrap: anywhere;
+  letter-spacing: 0.008em;
+  color: var(--ink);
+  padding: 0 0 0.1px;
+  text-rendering: optimizeLegibility;
+}
+.kicker,
+.meta,
+figcaption,
+caption {
+  font: 14px/1.65 var(--ui);
+  color: var(--sub);
+  letter-spacing: normal;
+}
+.kicker,
+.meta,
+.meta span,
+.kicker a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kicker,
+.kicker a {
+  font: 600 14px/1.5 var(--ui);
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.025em;
+}
+.kicker a:hover {
+  text-decoration: underline;
+}
+.kicker small {
+  font-size: 11px;
+  margin-inline-start: 5px;
+  color: var(--sub);
+  font-weight: 400;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.kicker small:empty,
+.kicker:empty {
+  display: none;
+}
+.kicker svg,
+.meta svg {
+  display: inline-block;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 17px;
+  height: 17px;
+}
+.kicker a svg,
+.meta svg {
+  width: 15px;
+  height: 15px;
+}
+.meta {
+  gap: 5px 13px;
+  margin: 0 0 31px;
+}
+.meta span + span::before {
+  content: '';
+  display: inline-block;
+  height: 3px;
+  width: 3px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+  opacity: 0.7;
+}
+.meta span:first-child.byline {
+  color: var(--ink);
+  font-weight: 500;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  line-height: 1.42;
+  text-wrap: pretty;
+  letter-spacing: 0;
+  margin: 1.8em 0 0.6em;
+  scroll-margin-top: calc(var(--bar) + 28px);
+  break-after: avoid;
+}
+h1 {
+  font-size: clamp(32px, 2.12em, 57px);
+  font-weight: 900;
+  margin: 0.28em 0 0.32em;
+  line-height: 1.34;
+  letter-spacing: -0.014em;
+}
+h2 {
+  font-size: 1.46em;
+  line-height: 1.48;
+}
+h3 {
+  font-size: 1.23em;
+}
+h4,
+h5,
+h6 {
+  font-size: 1.08em;
+}
+p {
+  margin: 0 0 1em;
+}
+p:last-child {
+  margin-bottom: 0;
+}
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+  text-decoration-thickness: 1px;
+}
+a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+b,
+strong {
+  font-weight: 900;
+}
+mark {
+  background: linear-gradient(to top, transparent 4%, var(--mark) 4% 43%, transparent 43%);
+  color: inherit;
+}
+sub,
+sup {
+  line-height: 0;
+  font-size: 0.72em;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+img,
+video,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+.body img:not([width]),
+figure img,
+figure > svg {
+  display: block;
+  margin: 0 auto;
+  border-radius: 7px;
+}
+.body > img {
+  display: block;
+  margin: 1.2em auto;
+}
+figure {
+  margin: 1.4em 0 1.5em;
+  break-inside: avoid;
+}
+.body > figure:first-child {
+  margin-top: 0;
+}
+figcaption,
+caption {
+  margin: 0.72em auto 0;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 13px;
+}
+blockquote {
+  margin: 1.5em 0;
+  padding: 0.42em 0 0.42em 1.15em;
+  border-inline-start: 3px solid var(--accent);
+  color: color-mix(in srgb, var(--ink) 80%, var(--sub));
+  font-size: 1.035em;
+}
+.folio-note {
+  margin: 1.3em 0;
+  padding: 0.85em 1.15em;
+  border-radius: 6px;
+  background: var(--hilite);
+  font-size: 0.95em;
+}
+.folio-note > :first-child,
+blockquote > :first-child {
+  margin-top: 0;
+}
+.folio-footnotes {
+  font: 0.78em/1.78 var(--ui);
+  margin-top: 2.7em;
+  border-top: 1px solid var(--line);
+  padding-top: 1.3em;
+  color: var(--sub);
+}
+ul,
+ol {
+  padding-inline-start: 1.4em;
+  margin: 0.65em 0 1.2em;
+}
+li {
+  margin: 0.32em 0;
+}
+li::marker {
+  color: var(--accent);
+}
+details {
+  background: var(--soft);
+  padding: 0.6em 1em;
+  border-radius: 8px;
+  margin: 1.2em 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+details[open] summary {
+  margin-bottom: 0.6em;
+}
+code,
+pre,
+samp,
+kbd {
+  font:
+    0.84em/1.7 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    monospace;
+  letter-spacing: normal;
+}
+code,
+kbd,
+samp {
+  background: var(--soft);
+  border-radius: 4px;
+  padding: 0.15em 0.32em;
+}
+pre,
+.folio-table,
+math[display='block'] {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 1.4em 0;
+}
+pre {
+  background: var(--soft);
+  padding: 1.15em 1.35em;
+  border-radius: 9px;
+  white-space: pre;
+  direction: ltr;
+}
+pre code,
+pre samp {
+  font-size: inherit;
+  padding: 0;
+  background: none;
+}
+table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font: 0.84em/1.6 var(--ui);
+}
+td,
+th {
+  padding: 0.7em 0.95em;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  min-width: 5em;
+}
+th {
+  background: var(--soft);
+  font-weight: 600;
+}
+tr {
+  break-inside: avoid;
+}
+[id] {
+  scroll-margin-top: calc(var(--bar) + 25px);
+}
+::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+article[data-mode='original'] .folio-translation {
+  display: none !important;
+}
+article[data-mode='translated'] .folio-original {
+  display: none !important;
+}
+article[data-mode='both'] .folio-translation {
+  display: block;
+  margin-block: var(--pair-gap, 2px) 0;
+  color: color-mix(in srgb, var(--ink) 72%, var(--sub));
+  font-size: 0.95em;
+  line-height: 1.62;
+  padding-inline-start: 0.72em;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
+}
+article[data-mode='both'] :is(h1, h2, h3, h4, h5, h6, figcaption, td, th) .folio-translation {
+  font-size: 0.81em;
+  font-weight: 500;
+  padding: 0;
+  border: 0;
+  line-height: 1.5;
+  color: var(--sub);
+  margin-block: min(var(--pair-gap, 2px), 3px) 0;
+}
+article[data-mode='both'] h1 .folio-translation {
+  font-size: 0.65em;
+}
+[lang='en'].folio-translation {
+  font-family: Georgia, var(--font);
+}
+@media (max-width: 720px) {
+  article {
+    font-size: min(var(--size), max(18px, calc(var(--size) - 2px)));
+  }
+  h1 {
+    font-size: clamp(27px, 7.15vw, 40px);
+    margin: 0.45em 0;
+  }
+  .meta,
+  .kicker {
+    font-size: 13px;
+  }
+  .meta {
+    margin-bottom: 21px;
+    gap: 4px 9px;
+  }
+  .meta span + span::before {
+    margin-inline-end: 2px;
+  }
+}
+@media print {
+  article {
+    font-size: 12pt;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  .folio-table {
+    overflow: visible;
+  }
+  td,
+  th {
+    min-width: 0;
+  }
+}
+
+/* Lessons: align English type, examples and bilingual explanations to one column.
+   Neutral surfaces follow the selected paper; hints keep their semantic accents. */
+article.tutorial {
+  letter-spacing: normal;
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+}
+article.tutorial[data-font='serif'] {
+  font-family: Charter, 'Iowan Old Style', Georgia, var(--serif);
+}
+.tutorial h1 {
+  font-size: clamp(30px, 2em, 52px);
+  font-weight: 700;
+  line-height: 1.23;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  margin: 0.35em 0 0.36em;
+}
+.tutorial .meta {
+  padding-bottom: 1.25em;
+  margin-bottom: 1.85em;
+  border-bottom: 1px solid var(--line);
+}
+.tutorial h2,
+.tutorial h3 {
+  font-family: var(--ui);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 1.6em 0 0.58em;
+}
+.tutorial h2 {
+  font-size: 1.27em;
+}
+.tutorial h3 {
+  font-size: 1.06em;
+}
+.tutorial .body > h2:first-child {
+  margin-top: 0;
+}
+.tutorial p {
+  margin: 0 0 0.83em;
+}
+.tutorial .body :where(p, li) {
+  text-wrap: pretty;
+}
+.tutorial ul,
+.tutorial ol {
+  padding-inline-start: 1.25em;
+  margin: 0.55em 0 1.05em;
+}
+.tutorial li {
+  margin: 0.52em 0;
+  padding-inline-start: 0.15em;
+}
+.tutorial li::marker {
+  color: var(--accent);
+  font-size: 0.85em;
+}
+.tutorial blockquote {
+  padding: 0.15em 0 0.15em 1.2em;
+  margin: 0.9em 0 1.3em;
+  font-size: 0.965em;
+  border-inline-start: 3px solid color-mix(in srgb, var(--accent) 66%, var(--line));
+}
+.tutorial .folio-note {
+  --tone: var(--accent);
+  background: color-mix(in srgb, var(--tone) 7%, var(--bg));
+  margin: 1.1em 0;
+  padding: 0.83em 1.13em;
+  border-inline-start: 3px solid color-mix(in srgb, var(--tone) 73%, var(--line));
+  border-radius: 0 8px 8px 0;
+  font-size: 0.96em;
+}
+.tutorial[data-rich='true'] .folio-blue {
+  --tone: #4a80ad;
+}
+.tutorial[data-rich='true'] .folio-purple {
+  --tone: #8869af;
+}
+.tutorial[data-rich='true'] .folio-green {
+  --tone: #3e8c6c;
+}
+.tutorial[data-rich='true'] .folio-red {
+  --tone: #b65244;
+}
+.tutorial[data-rich='true'] .folio-yellow {
+  --tone: #b68b2e;
+}
+.tutorial[data-rich='true'] :is(.folio-grey, .folio-gray) {
+  --tone: var(--sub);
+}
+.folio-note .folio-note-title {
+  font: 600 0.92em/1.47 var(--ui);
+  color: var(--ink);
+  margin: 0 0 0.53em;
+  letter-spacing: normal;
+}
+.tutorial :is(.folio-note, blockquote, details, li) > :last-child {
+  margin-bottom: 0;
+}
+.tutorial .folio-note > :is(p, ul, ol):not(.folio-note-title) {
+  margin-top: 0.35em;
+}
+.tutorial details {
+  padding: 0.72em 1em;
+  margin: 0.5em 0 1.15em;
+  background: var(--soft);
+}
+.tutorial summary {
+  font: 600 0.84em/1.6 var(--ui);
+  color: var(--accent);
+}
+.tutorial code:not(pre code) {
+  font-size: 0.84em;
+  padding: 0.11em 0.28em;
+  border-radius: 4px;
+}
+.tutorial pre {
+  tab-size: 4;
+  margin: 0.95em 0 1.2em;
+  font-size: 0.84em;
+  line-height: 1.6;
+  padding: 1em 1.22em;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.tutorial pre code {
+  line-height: inherit;
+}
+/* Keep a pair close, but leave a distinct break before the next pair. */
+article[data-mode='both'] .body p:not(:last-child) {
+  margin-block-end: 0.78em;
+}
+article.tutorial[data-mode='both'] .body p:not(:last-child) {
+  margin-block-end: 0.68em;
+}
+article[data-mode='both'] .folio-note p.folio-note-title:not(:last-child) {
+  margin-bottom: 0.4em;
+}
+article.tutorial[data-mode='both'] .folio-translation {
+  line-height: 1.6;
+}
+article.tutorial[data-mode='both']
+  :is(h1, h2, h3, h4, h5, h6, figcaption, th, td, .folio-note-title)
+  .folio-translation {
+  border: 0;
+  margin: min(var(--pair-gap, 2px), 3px) 0 0;
+  padding: 0;
+  line-height: 1.42;
+}
+.tutorial .folio-translation:lang(zh) {
+  letter-spacing: 0.02em;
+}
+@media (max-width: 720px) {
+  .tutorial h1 {
+    font-size: clamp(27px, 7.7vw, 40px);
+  }
+  .tutorial h2 {
+    font-size: 1.2em;
+  }
+  .tutorial .folio-note {
+    padding: 0.8em 0.9em;
+  }
+}

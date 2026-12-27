@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf6;
+  --ink: #2d2a27;
+  --accent: #b74726;
+  --sub: #78736a;
+  --edge: #e6e1d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #252421;
+    --ink: #faf5ec;
+    --accent: #ff9d6b;
+    --sub: #c7beb0;
+    --edge: #46433e;
+  }
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  width: 294px;
+  margin: 0;
+  padding: 18px;
+  box-sizing: border-box;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+header,
+button,
+footer {
+  display: flex;
+  align-items: center;
+}
+header {
+  gap: 7px;
+}
+header b {
+  font:
+    700 21px 'Songti SC',
+    serif;
+  margin-left: 2px;
+}
+header span {
+  font: 18px Georgia;
+  color: var(--sub);
+}
+#title {
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 16px 1px 10px;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  gap: 11px;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+body > button {
+  border-radius: 11px;
+  width: 100%;
+  border: 1px solid var(--edge);
+  padding: 13px;
+  margin: 0 0 8px;
+}
+button > span {
+  flex: 1;
+}
+small {
+  display: block;
+  color: #ffebe0;
+  font-size: 11px;
+  margin-top: 4px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#open {
+  background: #bc4c29;
+  color: white;
+  border-color: transparent;
+}
+#open:hover {
+  background: #a63c1b;
+}
+#native:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+footer {
+  margin-top: 14px;
+  padding: 12px 2px 0;
+  border-top: 1px solid var(--edge);
+  justify-content: space-between;
+}
+footer button {
+  gap: 4px;
+  color: var(--sub);
+  padding: 2px 0;
+  font-size: 12px;
+}
+footer svg,
+body > button svg:last-child {
+  width: 15px;
+  height: 15px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+footer button:hover,
+#alert {
+  color: var(--accent);
+}
+#alert {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+[hidden] {
+  display: none !important;
+}

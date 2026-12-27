@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<title>页间 · 正文抽取自检</title>
+<style>
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;max-width:70ch;margin:50px auto;color:#193f33}
+iframe{position:absolute;width:900px;height:700px;left:-10000px}
+li{margin-top:12px} .fail{color:#a93314}
+</style>
+<script src="../Extension/extract.js"></script>
+</head>
+<body>
+<h1>正文抽取 · 离线测试</h1>
+<p id="status">运行中…</p><ol id="results"></ol>
+<script>
+(async function(){
+  'use strict';
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox','allow-same-origin');
+  document.body.append(frame);
+  let total=0,failed=0;
+  function assert(ok,name) { if (!ok) throw Error(name) }
+  async function test(name,fixtures,check) {
+    const li=document.createElement('li');
+    ++total;
+    try {
+      const loaded = new Promise(resolve=>frame.onload=resolve);
+      frame.srcdoc = '<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';style-src \'unsafe-inline\';"><base href="https://example.org/read/">'+fixtures+'</html>';
+      await loaded;
+      const before=frame.contentDocument.documentElement.outerHTML;
+      const article=FolioExtract.extract(frame.contentDocument);
+      assert(before===frame.contentDocument.documentElement.outerHTML,'原网页被改写');
+      const parsed=document.createElement('template');
+      parsed.innerHTML=article.content;
+      check(article,parsed.content);
+      li.textContent='✓ '+name;
+    } catch(error) {
+      ++failed;
+      li.className='fail'; li.textContent='✗ '+name+'：'+error.message;
+    }
+    document.querySelector('#results').append(li);
+  }
+  await test('正文定位、站点信息和去噪', `
+    <title>站点 | 标题</title><meta property="og:site_name" content="站点"><meta name="author" content="李明"><meta property="article:published_time" content="2026-01-01">
+    </head><body>
+    <nav>导航</nav><header><h1>首页</h1></header><main>
+    <article><header><h1>标题</h1><div class="byline">李明</div></header>
+      <p>这是一段足以说明主题的正文文字，段落中不含额外的广告。</p><h2>节选</h2>
+      <p>另一段<a href="../demo">正文</a>。</p>
+      <p class="ad-slot">推广</p><div role="navigation">导航条</div><div style="display:none">隐藏内容</div>
+      <div id="comments">${'大量评论'.repeat(1000)}</div></article>
+      <aside class="sidebar">${'广告'.repeat(500)}</aside></main>`,(a,d)=>{
+    assert(a.title==='标题'&&a.site==='站点'&&a.byline==='李明'&&a.published==='2026-01-01'&&a.lang==='zh-CN','元信息异常');
+    assert(d.querySelectorAll('p').length===2&&!d.querySelector('h1')&&d.querySelector('h2'),'正文结构异常');
+    assert(!/评论|推广|隐藏|导航|首页|李明/.test(d.textContent),'冗余内容');
+    assert(d.querySelector('a').getAttribute('href')==='https://example.org/demo','相对链接');
+  });
+  await test('保留图注、表格、注释、代码配色、折叠和强调', `
+    <style>.syntax{color:#cd3456;font-weight:bold} pre{background:#102030;color:#fff}.warning{border-left:3px solid red;background:#fffcdb}</style></head>
+    <body><article>
+      <aside class="warning">特别提示：<mark>重点</mark></aside>
+      <figure><img data-src="/photo.png" src="loading.gif" alt="图示"><figcaption>不是正文</figcaption></figure>
+      <table><caption>数据</caption><tr><th scope="col" colspan="2">项目</th></tr><tr><td>10</td><td>20</td></tr></table>
+      <details><summary>展开</summary><p><ruby>山<rt>shān</rt></ruby> <u>下划线</u> <s>划去</s></p></details>
+      <pre><code class="language-js"><span class="syntax">const</span> x = 2;
+<span class="token comment">// 注释</span></code></pre>
+      <blockquote><em>引用的段落。</em></blockquote>
+    </article>`,(a,d)=>{
+    assert(d.querySelector('.folio-note').style.borderLeftWidth==='3px'&&d.querySelector('mark'),'边框');
+    assert(d.querySelector('figure img').getAttribute('src')==='https://example.org/photo.png'&&d.querySelector('figcaption'),'图注');
+    assert(d.querySelector('.folio-table th').colSpan===2&&d.querySelector('caption'),'表格');
+    assert(d.querySelectorAll('details summary, ruby rt, u, s, blockquote em').length===5,'语义标签');
+    assert(d.querySelector('pre code span').style.color==='rgb(205, 52, 86)'&&d.querySelector('pre').style.backgroundColor==='rgb(16, 32, 48)','配色');
+    assert(d.querySelector('pre').textContent==='const x = 2;\n// 注释','代码空格');
+  });
+  await test('脚注双向跳转和隔离 ID',`
+    </head><body><article><p id="from">一条有出处的陈述。<a href="#fn:1"><sup>1</sup></a></p></article>
+    <section class="footnotes"><ol><li id="fn:1">来源 <a href="#from">↩</a></li></ol></section>`,(a,d)=>{
+    assert(d.querySelectorAll('a[href^="#folio-ref-"]').length===2,'脚注丢失');
+    for(const link of d.querySelectorAll('a')) assert(d.querySelector(link.getAttribute('href')),'找不到锚点');
+    assert(!d.querySelector('#from'),'原 ID 泄漏');
+  });
+  await test('公式仅保留可访问的 MathML，矢量图仅保留静态几何',`
+    </head><body><article><p>勾股定理</p>
+      <div class="katex-display"><div class="katex"><span class="katex-mathml">
+      <math><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math>
+      </span><span class="katex-html">重复公式</span></div></div>
+      <svg viewBox="0 0 120 30"><circle cx="15" cy="15" r="10" fill="#ffa500"/><text x="32" y="15">图例</text>
+      <foreignObject><div>不安全的外部对象</div></foreignObject><use href="https://example.org/external.svg#x"/></svg></article>`,(a,d)=>{
+    assert(d.querySelector('math[display="block"]')?.textContent==='x=2'&&!a.content.includes('重复公式'),'公式');
+    assert(d.querySelector('svg circle')&&d.querySelector('svg text')&&!d.querySelector('foreignObject,use'),'静态 SVG');
+  });
+  await test('阻断事件、跨域样式、危险链接、伪装 HTML 和像素跟踪',`
+    </head><body><article><h1>安全</h1><p onclick="danger()" style="color:#c23720;position:fixed;left:0; background-image:url(https://malicious.invalid/path);">正文 &lt;script&gt;</p>
+      <a href="java&#x09;script:alert(1)">链接</a>
+      <img src="https://malicious.invalid/track" width="1"><img src="data:image/svg+xml,%3Csvg/%3E" alt="错误格式">
+      <img src="https://example.org/image.png" onerror="alert(2)">
+      <object data="file:///private/test"></object><iframe srcdoc="&lt;b&gt;hack&lt;/b&gt;"></iframe>
+      <form name="foo"><input name="innerHTML"><input name="getAttribute"></form>
+      <svg><a href="javascript:alert(3)">x</a><animate attributeName="href"></animate></svg>
+      <math><mtext><img src="file:///private/test" onload="alert(4)"></mtext></math>
+    </article>`,(a,d)=>{
+    assert(!d.querySelector('script,[onerror],[onclick],[onload],input,iframe,form,object,animate,a[href]'),'危险 DOM');
+    assert(!/malicious|position:|url\(|javascript:|file:\/\/|svg\+xml/.test(a.content),'危险属性');
+    assert(d.querySelectorAll('img').length===1&&d.querySelector('img').getAttribute('referrerpolicy')==='no-referrer','远程资源');
+    assert(d.querySelector('p').style.color==='rgb(194, 55, 32)'&&d.textContent.includes('<script>'),'安全样式或转义');
+  });
+  await test('局部相对字号、首行缩进和不可翻译标记',`
+    <style>p{font-size:16px;text-indent:2em}span:first-child{font-size:1.5em;letter-spacing:.2em}</style>
+    </head><body>
+    <nav><h1>导航名</h1></nav>
+    <article><h1 hidden>隐藏的标题</h1><h1>主题</h1>
+      <p><span>初</span>始段落，使用 <span class="notranslate">Folio</span> 阅读。<span translate="no">X</span></p>
+      <ol style="list-style-type:upper-roman"><li>甲</li><li>乙</li></ol>
+    </article>`,(a,d)=>{
+    assert(a.title==='主题','隐藏标题');
+    assert(d.querySelector('p').style.textIndent==='2em'&&d.querySelector('span').style.fontSize==='1.5em','相对字号');
+    assert(d.querySelector('ol').style.listStyleType==='upper-roman','列表符号');
+    assert(d.querySelectorAll('[translate="no"]').length===2,'禁止翻译属性');
+  });
+  await test('无 article 的微信样式正文、RTL 方向与内联格式',`
+    </head><body><div class="header">站点工具</div>
+    <h2 id="activity-name">读书札记</h2>
+    <div id="js_content" lang="ar" dir="rtl"><p>这里是文章内容。<strong>非常重要</strong></p>
+    <div style="text-align:center">这是一段比较长的文字，它的原始水平居中样式应当得到保留。</div></div>
+    <div class="related">更多推荐</div>`,(a,d)=>{
+    assert(a.title==='读书札记'&&a.lang==='ar'&&a.dir==='rtl','元信息');
+    assert(!/更多推荐|站点工具/.test(a.content)&&d.querySelector('strong')&&d.querySelector('[style*="center"]'),'样式');
+  });
+  await test('没有正文时返回空内容','</head><body><nav>菜单</nav><form>搜索</form><div hidden>隐藏信息</div>',a=>assert(a.content==='','空内容'));
+  document.body.dataset.result=failed?'fail':'pass';
+  document.querySelector('#status').textContent=(total-failed)+' / '+total+' 通过';
+})()
+</script>
+</body>
+</html>
