@@ -114,7 +114,7 @@ private struct Smoke {
             articleCfg.webExtensionController = controller
             let article = Tab(browser, config: articleCfg)
             browser.pages = [article]
-            article.view.loadHTMLString(fixture, baseURL: URL(string: "https://article.test/essay")!)
+            article.view.loadHTMLString(fixture, baseURL: URL(string: "https://article.test/essay?private=query#part")!)
             try await waitFor(article.view, "document.readyState === 'complete' && document.title === 'Field notes'", "Local HTML fixture")
             try controller.load(context)
             context.userGesturePerformed(in: article)
@@ -162,6 +162,11 @@ private struct Smoke {
                 document.getElementById('start').click()
                 """)
             try await waitFor(reader, root + "?.querySelector('.folio-translation')?.textContent.includes('[mock]')", "DeepSeek UI with offline fetch double")
+            let export = try await reader.evaluateJavaScript("FolioMarkdown.exportArticle().markdown") as? String
+            try check(export?.contains("](https://article.test/essay)") == true &&
+                      export?.contains("private=query") == false && export?.contains("#part") == false &&
+                      export?.contains("sk-test-offline") == false && export?.contains("North") == true,
+                      "Markdown export includes the article and omits private URL parameters and settings")
             try check(context.errors.isEmpty && ext.errors.isEmpty, "No WebKit extension errors")
             try controller.unload(context)
         } catch {

@@ -33,7 +33,7 @@ fi
 ditto --norsrc --noextattr --noacl Extension "$ext/Contents/Resources"
 find "$ext/Contents/Resources" -name .DS_Store -type f -delete
 for file in manifest.json popup.{html,js,css} reader.{html,js,css} article.css coast.jpg extract.js icons.js \
-            sample.js translate.js parallel.js vendor/purify.min.js; do
+            sample.js translate.js parallel.js markdown.js vendor/purify.min.js; do
     [[ -s "$ext/Contents/Resources/$file" ]] || { echo "缺少 Extension/$file" >&2; exit 1; }
 done
 cp Native/App-Info.plist "$app/Contents/Info.plist"

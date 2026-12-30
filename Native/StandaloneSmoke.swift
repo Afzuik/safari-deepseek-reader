@@ -102,6 +102,20 @@ private struct StandaloneSmoke {
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         check(try await view.evaluateJavaScript(translated) as? Bool == true, "Mock translation displayed")
+        let isolated = try await view.evaluateJavaScript("""
+            !!document.querySelector('#more > button#exportMarkdown:enabled') &&
+            !window.webkit?.messageHandlers?.readerCommand
+            """)
+        check(isolated as? Bool == true, "Export available; native command bridge hidden from page scripts")
+        // Exercise the packaged serializer and file writer without opening a save panel.
+        guard let reader = view as? ReaderView else { throw CocoaError(.featureUnsupported) }
+        let document = try await reader.markdownDocument()
+        let output = path.appendingPathComponent("article.md")
+        try document.write(to: output)
+        let saved = try String(contentsOf: output, encoding: .utf8)
+        check(document.filename.hasSuffix(".md") && saved == document.markdown &&
+              saved.contains("orange") && saved.contains("37") && !saved.contains("sk-test-offline") &&
+              !saved.contains("remote.jpg"), "Saved UTF-8 Markdown contains article only")
         let secret = try await view.callAsyncJavaScript("""
             const saved = await browser.storage.local.get(null);
             return !JSON.stringify(saved).includes('sk-test-offline');

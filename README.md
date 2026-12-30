@@ -1,8 +1,8 @@
 # 页间 · Folio
 
-**Safari 和 macOS 上的双语阅读器。** 从网页提取文章，保留图注、代码、公式与脚注。在原文、逐段对照和译文之间切换，目录跟随当前语言视图。阅读与排版不需要 API Key。
+**Safari 和 macOS 上的双语阅读器。** 从网页提取文章，保留图注、代码、公式与脚注。在原文、逐段对照和译文之间切换，目录和 Markdown 导出跟随当前语言视图。阅读、排版和导出不需要 API Key。
 
-[快速体验](#快速体验) · [Safari 扩展](#在-safari-中使用) · [翻译与隐私](#翻译与隐私) · [开发与验证](#开发与验证)
+[快速体验](#快速体验) · [Safari 扩展](#在-safari-中使用) · [导出 Markdown](#导出-markdown) · [翻译与隐私](#翻译与隐私) · [开发与验证](#开发与验证)
 
 ![页间 1.2 双语阅读界面，展示双语目录和段落间距设置](Tests/reader-preview.png)
 
@@ -10,9 +10,9 @@
 
 ## 快速体验
 
-下载源码并解压，保留整个 `Extension/` 文件夹。用 Safari 打开 [Extension/reader.html](Extension/reader.html)，点顶部「双语」，即可对照内置英译。直接打开 HTML 文件时不接收密钥。
+下载 [最新版的扩展压缩包](https://github.com/Afzuik/safari-deepseek-reader/releases/latest) 或源码并解压，保留整个 `Extension/` 文件夹。用 Safari 打开 [Extension/reader.html](Extension/reader.html)，点顶部「双语」，即可对照内置英译。直接打开 HTML 文件时不接收密钥。
 
-想从 Safari 原生阅读器粘贴文章并调用 DeepSeek？在 macOS 15.4 及以上的 Mac 上安装 Command Line Tools，进入项目目录运行：
+想从 Safari 原生阅读器粘贴文章并调用 DeepSeek？在 macOS 15.4 及以上的 Mac 上安装 Command Line Tools，下载并解压完整源码，进入项目目录运行：
 
 ```sh
 ./build.sh ./local-build
@@ -38,7 +38,15 @@ open ./local-build/Folio.app
 
 升级时先保存需要的译文，更新后从**原网页**重新打开增强阅读。旧标签的正文是快照，刷新或卸载扩展可能丢失旧译文。
 
-## 1.2 的双语阅读
+## 导出 Markdown
+
+从 1.3 开始，在增强阅读、独立阅读或本地试读页选择「原文」「双语」或「译文」，再点右上角 **「… → 导出 Markdown」**。Safari 会下载以文章标题命名的 UTF-8 `.md` 文件。独立阅读会弹出 macOS 保存对话框，供你选择文件名和位置。
+
+- **双语**按段落先放原文再放译文，标题和表格单元格内换行对照。**译文**模式保留代码和未译段落。导出不会启动翻译，翻译中途导出只保存当时已有的结果。
+- 文件保留章节、强调、列表、引用、代码块、普通表格、链接和脚注。折叠的提示和解答也会写入。合并单元格、公式、折叠区和脚注跳转的显示效果取决于 Markdown 阅读器。
+- 导出在本地完成，不写入翻译设置或密钥。文件头的来源链接省略查询参数和片段。正文中的链接和远程图片仍可能含有私人网址，分享前请检查。导出时不下载远程图片，打开 Markdown 预览时可能会加载它们。
+
+## 双语阅读
 
 | 功能 | 使用方式 |
 | --- | --- |
@@ -98,6 +106,7 @@ npm test
 | --- | --- |
 | [Extension/extract.js](Extension/extract.js) | 正文选择、去噪、样式白名单和脚注重映射 |
 | [Extension/parallel.js](Extension/parallel.js) | 分段与续译、语义分类和受保护节点还原 |
+| [Extension/markdown.js](Extension/markdown.js) | 按当前语言视图生成 Markdown 和建议文件名 |
 | [Extension/translate.js](Extension/translate.js) | 翻译提示词、请求和响应校验 |
 | [Native/](Native/) | 应用、扩展宿主、WebKit 验证程序 |
 | [Tests/](Tests/) | 离线单元和界面测试 |

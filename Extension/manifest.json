@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "页间 · Folio",
-  "description": "切换 Safari 阅读器，或进入保留原文细节的增强阅读页。支持自定义 CSS 与 DeepSeek 双语对照。",
-  "version": "1.2.0",
+  "description": "切换 Safari 阅读器，或进入保留原文细节的增强阅读页。支持自定义 CSS、DeepSeek 双语对照与 Markdown 导出。",
+  "version": "1.3.0",
   "icons": {
     "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png",
     "64": "icons/64.png", "128": "icons/128.png", "256": "icons/256.png",

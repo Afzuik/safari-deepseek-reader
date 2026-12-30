@@ -321,7 +321,7 @@
   function sanitize(body, text, demo) {
     const nodes = DOMPurify.sanitize(text, {
       RETURN_DOM_FRAGMENT: true,
-      ADD_ATTR: ['target', 'referrerpolicy', 'loading', 'decoding', 'translate'],
+      ADD_ATTR: ['target', 'referrerpolicy', 'loading', 'decoding', 'translate', 'data-language'],
       FORBID_TAGS: [
         'style',
         'script',
@@ -460,6 +460,7 @@
     shadow.append(article);
     $('empty').hidden = true;
     $('end').hidden = false;
+    $('exportMarkdown').hidden = false;
     $('source').hidden = !extension || !isURL(page.url);
     $('native').hidden = $('source').hidden || !api?.tabs?.toggleReaderMode;
     $('lessonShortcut').hidden =
@@ -764,6 +765,29 @@
       await api.tabs.update(tab.id, { active: true });
     } catch {
       toast('无法直接切换，请回原网页点击「Safari 阅读器」。');
+    }
+  };
+  $('exportMarkdown').onclick = () => {
+    closePanel();
+    // The standalone host handles the same click with a native save panel.
+    if (standalone) return;
+    try {
+      const { filename, markdown } = FolioMarkdown.exportArticle();
+      const file = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+      const link = make('a');
+      link.download = filename;
+      link.href = URL.createObjectURL(file);
+      link.hidden = true;
+      document.body.append(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        // WebKit may read the blob asynchronously after this click returns.
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      }
+    } catch {
+      toast('无法导出 Markdown，请重新打开文章后再试。');
     }
   };
   $('print').onclick = () => {

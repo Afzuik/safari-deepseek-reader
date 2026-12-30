@@ -196,6 +196,9 @@
         >教程一键阅读<input type="checkbox" class="switch" id="quick" checked
       /></label>
       <button id="paste" class="item"><i data-i="clipboard"></i>粘贴文章</button>
+      <button id="exportMarkdown" class="item" title="将当前语言视图保存为 .md 文件" hidden>
+        <i data-i="save"></i>导出 Markdown
+      </button>
       <button id="print" class="item"><i data-i="print"></i>打印或存为 PDF</button>
       <button id="demo" class="item" hidden><i data-i="book"></i>打开试读示例</button>
       <button id="clean" class="item" hidden><i data-i="reset"></i>移除译文</button>
@@ -232,6 +235,7 @@
     <script src="parallel.js"></script>
     <script src="extract.js"></script>
     <script src="sample.js"></script>
+    <script src="markdown.js"></script>
     <script src="reader.js"></script>
   </body>
 </html>

@@ -1,5 +1,10 @@
 import AppKit
+import UniformTypeIdentifiers
 import WebKit
+
+private func isReaderPage(_ url: URL?, _ page: URL) -> Bool {
+    url?.absoluteString.split(separator: "#", maxSplits: 1).first.map(String.init) == page.absoluteString
+}
 
 // A single private WebKit surface. It has no controller delegate, browser tabs,
 // background scripts, native messaging or connection to Safari's profile.
@@ -72,15 +77,17 @@ final class Standalone: NSObject, NSWindowDelegate, WKNavigationDelegate {
                                                           encodedContentRuleList: rules)
         guard let list else { throw CocoaError(.fileReadCorruptFile) }
         wc.userContentController.add(list)
-        let printWorld = WKContentWorld.world(name: "local.folio.Reader.Print")
-        wc.userContentController.add(PrintHandler(), contentWorld: printWorld, name: "printArticle")
+        let commands = WKContentWorld.world(name: "local.folio.Reader.Commands")
+        wc.userContentController.add(ReaderCommands(page: url), contentWorld: commands, name: "readerCommand")
         wc.userContentController.addUserScript(WKUserScript(source: """
             document.addEventListener('click', e => {
-              if (e.isTrusted && e.target.closest?.('#print')) {
-                window.webkit.messageHandlers.printArticle.postMessage(null);
+              if (!e.isTrusted) return;
+              const id = e.target.closest?.('#more > button:enabled')?.id;
+              if (id === 'print' || id === 'exportMarkdown') {
+                window.webkit.messageHandlers.readerCommand.postMessage(id);
               }
             }, true);
-            """, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: printWorld))
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: commands))
         let view = ReaderView(frame: NSRect(x: 0, y: 0, width: 1240, height: 820), configuration: wc)
         view.navigationDelegate = self
         self.controller = controller
@@ -103,8 +110,7 @@ final class Standalone: NSObject, NSWindowDelegate, WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url, let page else { decisionHandler(.cancel); return }
-        if url.absoluteString.split(separator: "#", maxSplits: 1).first.map(String.init) == page.absoluteString,
-           action.targetFrame?.isMainFrame == true {
+        if isReaderPage(url, page), action.targetFrame?.isMainFrame == true {
             decisionHandler(.allow)
             return
         }
@@ -121,13 +127,30 @@ final class Standalone: NSObject, NSWindowDelegate, WKNavigationDelegate {
     }
 }
 
-// This handler lives in its own isolated world. Pasted HTML and page scripts
-// cannot call it; only a genuine click on the app's print command triggers it.
+// Only the isolated click listener can request a native sheet. Page scripts
+// supply document content, never a save destination.
 @MainActor
-private final class PrintHandler: NSObject, WKScriptMessageHandler {
+private final class ReaderCommands: NSObject, WKScriptMessageHandler {
+    let page: URL
+    init(page: URL) { self.page = page }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let view = message.webView as? ReaderView else { return }
-        view.printArticle()
+        guard message.frameInfo.isMainFrame, let view = message.webView as? ReaderView,
+              isReaderPage(view.url, page) else { return }
+        switch message.body as? String {
+        case "print": view.printArticle()
+        case "exportMarkdown": Task { await view.saveMarkdown() }
+        default: break
+        }
+    }
+}
+
+struct MarkdownDocument {
+    let filename: String
+    let markdown: String
+
+    func write(to url: URL) throws {
+        try markdown.write(to: url, atomically: true, encoding: .utf8)
     }
 }
 
@@ -158,5 +181,35 @@ final class ReaderView: WKWebView {
         op.view?.frame = bounds
         op.showsPrintPanel = true
         op.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+    }
+
+    func markdownDocument() async throws -> MarkdownDocument {
+        let result = try await callAsyncJavaScript("return window.FolioMarkdown.exportArticle()", contentWorld: .page)
+        guard let fields = result as? [String: String],
+              let filename = fields["filename"], filename.hasSuffix(".md"),
+              !filename.contains("/"), !filename.contains(":"),
+              let markdown = fields["markdown"], !markdown.isEmpty
+        else { throw CocoaError(.fileReadCorruptFile) }
+        return MarkdownDocument(filename: filename, markdown: markdown)
+    }
+
+    func saveMarkdown() async {
+        guard let window, window.attachedSheet == nil else { return }
+        do {
+            let document = try await markdownDocument()
+            guard self.window === window, window.attachedSheet == nil else { return }
+            let panel = NSSavePanel()
+            panel.title = "导出 Markdown"
+            panel.nameFieldStringValue = document.filename
+            if let type = UTType(filenameExtension: "md") { panel.allowedContentTypes = [type] }
+            guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url else { return }
+            try document.write(to: url)
+        } catch {
+            guard self.window === window else { return }
+            let alert = NSAlert()
+            alert.messageText = "无法导出 Markdown"
+            alert.informativeText = error.localizedDescription
+            _ = await alert.beginSheetModal(for: window)
+        }
     }
 }
